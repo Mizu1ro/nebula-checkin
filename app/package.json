@@ -1,0 +1,16 @@
+{
+  "name": "nebula-checkin",
+  "version": "1.0.0",
+  "description": "数据星云签到系统 V1.0.0（归档 2026-12-14，对应 归档/V1.0.0/）",
+  "type": "commonjs",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --no-warnings --experimental-sqlite src/server.js"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4",
+    "ws": "^8.18.0"
+  }
+}

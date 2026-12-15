@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="app-version" content="V1.0.0">
+<meta name="app-archive" content="归档/V1.0.0（2026-12-14）">
+<title>同心启新 · 共赴未来</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#06101f; }
+  body {
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+    color:#fff;
+    background:
+      radial-gradient(ellipse 70% 75% at 50% 46%, rgba(42,90,168,0.55) 0%, rgba(20,52,106,0.45) 42%, rgba(6,16,31,0) 78%),
+      linear-gradient(160deg, #0a1c36 0%, #0f2b52 38%, #0b2140 70%, #06101f 100%);
+  }
+  #stage { position:fixed; inset:0; }
+
+  /* 放射光束（双层） */
+  .rays {
+    position:absolute; left:50%; top:48%; width:180vmax; height:180vmax;
+    transform:translate(-50%,-50%); pointer-events:none;
+    background: repeating-conic-gradient(from 0deg at 50% 50%,
+      rgba(160,196,240,0.085) 0deg 1.1deg,
+      rgba(160,196,240,0.02) 1.1deg 2.4deg,
+      rgba(160,196,240,0) 2.4deg 7.2deg);
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0%, #000 18%, rgba(0,0,0,0.35) 46%, transparent 68%);
+    mask-image: radial-gradient(circle at 50% 50%, #000 0%, #000 18%, rgba(0,0,0,0.35) 46%, transparent 68%);
+    animation: raySpin 180s linear infinite;
+  }
+  .rays.r2 {
+    background: repeating-conic-gradient(from 3.6deg at 50% 50%,
+      rgba(120,168,240,0.06) 0deg 0.7deg,
+      rgba(120,168,240,0) 0.7deg 10deg);
+    animation-duration: 240s; animation-direction:reverse;
+  }
+  @keyframes raySpin { to { transform:translate(-50%,-50%) rotate(360deg); } }
+
+  canvas#fx { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+
+  /* 顶部品牌条 */
+  .topbar { position:absolute; top:3.2%; left:3.6%; display:flex; align-items:center; gap:10px; z-index:5; }
+  .topbar .mark { width:clamp(18px,2vw,28px); height:clamp(18px,2vw,28px); object-fit:contain; border-radius:4px;
+    filter:drop-shadow(0 0 8px rgba(156,195,240,.55)); }
+  .topbar .txt { color:#e8eef8; font-size:clamp(10px,1.02vw,15px); letter-spacing:1px; opacity:.92; }
+
+  /* 标题区 */
+  .hd { position:absolute; top:6.5%; left:50%; transform:translateX(-50%); text-align:center; z-index:5; width:90%; }
+  .hd .en { color:#b8cae4; font-size:clamp(9px,.85vw,13px); letter-spacing:.55em; padding-left:.55em; opacity:.8; margin-bottom:1.1vh; }
+  .hd h1 {
+    color:#dce6f4; font-weight:700; letter-spacing:.14em;
+    font-size:clamp(26px,4.0vw,60px);
+    text-shadow:0 0 18px rgba(190,210,240,.35), 0 2px 3px rgba(0,0,0,.3);
+  }
+  .hd h1 .dot { color:#f2f6fc; padding:0 .12em; }
+  .hd .sub { margin-top:1.2vh; color:#b8cae4; font-size:clamp(10px,1.05vw,15px); letter-spacing:.16em; opacity:.85; }
+
+  /* 电子纪念卡（真实数据驱动，展示最新签到嘉宾） */
+  /* ---- 第一版：深蓝背景（当前启用） ---- */
+  .card {
+    position:absolute; left:3.2%; top:32%; width:clamp(150px,15vw,220px);
+    padding:18px 16px 20px; border-radius:14px; z-index:6;
+    background:linear-gradient(155deg, rgba(26,52,96,.82), rgba(10,24,48,.88));
+    border:1px solid rgba(160,196,240,.28);
+    box-shadow:0 18px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12);
+    transform:rotate(-7deg); backdrop-filter:blur(6px);
+  }
+  /* ---- 第二版：浅蓝玻璃质感（已注释，如需启用取消注释并注释掉上方第一版） ----
+  .card {
+    position:absolute; left:3.2%; top:32%; width:clamp(150px,15vw,220px);
+    padding:18px 16px 20px; border-radius:14px; z-index:6;
+    background:linear-gradient(155deg, rgba(200,222,248,.22), rgba(150,190,235,.14));
+    border:1px solid rgba(220,235,250,.5);
+    box-shadow:0 18px 40px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(255,255,255,.08);
+    transform:rotate(-7deg); backdrop-filter:blur(14px) saturate(140%);
+    -webkit-backdrop-filter:blur(14px) saturate(140%);
+  }
+  .card::before {
+    content:""; position:absolute; inset:0; border-radius:14px; pointer-events:none;
+    background:linear-gradient(135deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,.04) 40%, rgba(255,255,255,0) 60%);
+  }
+  ---- */
+  .card .tag { text-align:center; color:#d7e4f4; font-size:clamp(9px,.92vw,13px); letter-spacing:.22em; opacity:.9; }
+  .card .mark { text-align:center; margin:12px 0 8px; line-height:1; }
+  .card .mark img { width:clamp(46px,5.4vw,74px); height:clamp(46px,5.4vw,74px); object-fit:contain;
+    filter:drop-shadow(0 0 10px rgba(196,216,240,.45)); }
+  .card .name { text-align:center; color:#f2f6fc; font-size:clamp(15px,1.75vw,26px); letter-spacing:.2em;
+    padding-left:.2em; margin:4px 0 6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .card .role { text-align:center; color:#c2d2e8; font-size:clamp(8px,.82vw,12px); letter-spacing:0; opacity:.9;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .card .line { height:1px; background:linear-gradient(90deg,transparent,rgba(160,196,240,.4),transparent); margin:12px 0; }
+  .card .info { text-align:center; color:#a9bfdc; font-size:clamp(8px,.78vw,11px); line-height:1.9; opacity:.85; }
+  .card .info b { color:#dce6f4; font-weight:400; }
+  .card .code { text-align:center; color:#a8bdd6; font-size:clamp(8px,.78vw,11px); letter-spacing:.1em; margin-top:5px; opacity:.85; }
+
+  /* 最新签到榜（已注释，如需启用取消注释）
+  .sign { position:absolute; right:3%; top:56%; width:clamp(170px,16.5vw,250px); z-index:6;
+    background:linear-gradient(160deg, rgba(22,42,78,.82), rgba(10,22,44,.88));
+    border:1px solid rgba(160,196,240,.22); border-radius:14px; overflow:hidden;
+    box-shadow:0 16px 38px rgba(0,0,0,.42); backdrop-filter:blur(6px); }
+  .sign .title { padding:11px 16px; font-size:clamp(10px,1vw,14px); color:#e2eaf6; letter-spacing:.12em;
+    border-bottom:1px solid rgba(160,196,240,.16); background:rgba(255,255,255,.03); }
+  .sign .row { display:flex; align-items:center; gap:10px; padding:9px 14px; border-bottom:1px solid rgba(160,196,240,.08);
+    animation:rowIn .5s ease both; }
+  .sign .row:last-child { border-bottom:none; }
+  .sign .row.fresh { background:linear-gradient(90deg,rgba(156,195,240,.12),transparent); }
+  @keyframes rowIn { from { opacity:0; transform:translateX(14px); } to { opacity:1; transform:none; } }
+  .sign .av { width:clamp(24px,2.4vw,36px); height:clamp(24px,2.4vw,36px); border-radius:50%; flex:none;
+    display:flex; align-items:center; justify-content:center; color:#0a1c36; font-weight:700;
+    font-size:clamp(10px,1vw,15px); box-shadow:inset 0 0 0 1px rgba(255,255,255,.18); }
+  .sign .meta { flex:1; min-width:0; }
+  .sign .meta .n { color:#eef3fa; font-size:clamp(10px,.98vw,14px); }
+  .sign .meta .r { color:#93aac8; font-size:clamp(8px,.78vw,11px); margin-top:2px; }
+  .sign .tm { color:#93aac8; font-size:clamp(8px,.8vw,11px); white-space:nowrap; }
+  .sign .tm.on { color:#7fe0a8; }
+  */
+
+  /* 扫码 */
+  .qr { position:absolute; left:3.2%; bottom:4.5%; z-index:6; text-align:center; }
+  .qr .box { width:clamp(56px,6vw,88px); height:clamp(56px,6vw,88px); border-radius:8px; background:#fff; padding:5px;
+    box-shadow:0 8px 22px rgba(0,0,0,.4); }
+  .qr .box img { width:100%; height:100%; display:block; }
+  .qr .cap { margin-top:7px; color:#bccce2; font-size:clamp(9px,.9vw,13px); letter-spacing:.1em; }
+
+  .credit { position:absolute; right:3%; bottom:2.5%; color:#5a7aa5; font-size:10px; opacity:.5; z-index:6; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="rays"></div>
+  <div class="rays r2"></div>
+  <canvas id="fx"></canvas>
+
+  <div class="topbar" data-nojump>
+    <img class="mark" src="/brand-logo.png" alt="鼎">
+    <div class="txt" id="brandTxt">浙江文鼎智源科技有限公司成立仪式</div>
+  </div>
+
+  <div class="hd">
+    <div class="en">GRAND OPENING</div>
+    <h1>同心启新<span class="dot">·</span>共赴未来</h1>
+    <div class="sub">每一道光点，都是我们新的起点</div>
+  </div>
+
+  <div class="card" id="memorial" data-nojump>
+    <div class="tag">✦ 电子纪念卡 ✦</div>
+    <div class="mark"><img src="/ding.png" alt="鼎"></div>
+    <div class="name" id="mName">—</div>
+    <div class="role" id="mRole">等待嘉宾签到</div>
+    <div class="line"></div>
+    <div class="info">浙江文鼎智源科技有限公司成立仪式<br><b>2026.12.18 · 同心启新 共赴未来</b></div>
+    <div class="code" id="mCode">NO. —</div>
+  </div>
+
+  <!-- 最新签到榜（已注释，如需启用取消注释）
+  <div class="sign" data-nojump>
+    <div class="title">最新签到</div>
+    <div id="recentList"></div>
+  </div>
+  -->
+
+  <div class="qr" data-nojump><div class="box"><img id="qrImg" src="/api/qrcode" alt="扫码签到"></div><div class="cap">扫码签到</div></div>
+  <div class="credit">星光汇聚 · 共赴未来</div>
+</div>
+
+<script>
+(function(){
+  /* ============ 画布：背景星 + 鼎形星光粒子 + 嘉宾光点 ============ */
+  const cv = document.getElementById('fx');
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0, DPR = 1;
+
+  // 效果图配色：银 / 青 / 蓝混合，用 lighter 叠加出星云感
+  const COLORS = ['#eaf3fc','#c8dcf2','#9fb8d8','#8fe9ff','#5ad9ff','#a9c8ff','#f2f7fd','#7fc1ff'];
+
+  let stars = [];      // 背景星
+  let parts = [];      // 鼎形星光粒子
+  let gaps = [];       // 镂空区点缀星光
+  let links = [];      // 星云连线（相邻采样点）
+  let labels = [];     // 已上墙嘉宾（姓名光点）
+  let flying = [];     // 签到飞入光点（带姓名，抵达后上墙）
+  let streams = [];    // 全屏上升流光粒子（科技感）
+  let maskPoints = []; // mask 全量采样点（屏幕坐标，供嘉宾随机落点）
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  function hexA(hex, a){
+    const n = parseInt(hex.slice(1), 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a.toFixed(3) + ')';
+  }
+
+  // 鼎形来源：效果图同一份 mask（由 logo 白色鼎形抠出），保证大屏/手机/纪念卡同构
+  const maskImg = new Image();
+  let maskReady = false;
+  maskImg.onload = () => { maskReady = true; buildStars(); buildDing(); };
+  maskImg.onerror = () => { maskReady = false; buildStars(); };
+  maskImg.src = '/ding-mask.png';
+
+  function resize(){
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    buildStars();
+    if (maskReady) buildDing();
+  }
+
+  function buildStars(){
+    stars = [];
+    const n = Math.round(W * H / 9000);
+    for (let i = 0; i < n; i++){
+      stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.15 + 0.2,
+        a: Math.random() * 0.6 + 0.15, ph: Math.random() * Math.PI * 2, sp: Math.random() * 0.018 + 0.004 });
+    }
+  }
+
+  // 鼎形区域：居中偏下，高度约视口 54%（放大下移后口径）
+  let DING = { x: 0, y: 0, w: 0, h: 0 };
+  function buildDing(){
+    const dh = Math.min(H * 0.54, W * 0.60, 520);
+    const dw = dh * (maskImg.width / maskImg.height);
+    const cx = W * 0.5, cy = H * 0.55;
+    const dx = cx - dw / 2, dy = cy - dh / 2;
+    DING = { x: dx, y: dy, w: dw, h: dh };
+
+    const off = document.createElement('canvas');
+    off.width = maskImg.width; off.height = maskImg.height;
+    const octx = off.getContext('2d');
+    octx.drawImage(maskImg, 0, 0);
+    const data = octx.getImageData(0, 0, off.width, off.height).data;
+
+    const pts = [], hollow = [];
+    for (let y = 1; y < off.height - 1; y += 1){
+      for (let x = 1; x < off.width - 1; x += 1){
+        const a = data[(y * off.width + x) * 4 + 3];
+        if (a > 150) pts.push([x, y]);
+      }
+    }
+    // 洗牌后取样（保证稀疏有致）；粒子数随鼎形尺寸同比放大，保持观感密度一致
+    for (let i = pts.length - 1; i > 0; i--){ const j = (Math.random() * (i + 1)) | 0; [pts[i], pts[j]] = [pts[j], pts[i]]; }
+    // 保存全量 mask 采样点（映射到屏幕坐标），供嘉宾光点随机落点使用
+    maskPoints = pts.map(([mx, my]) => ({
+      x: dx + (mx / off.width) * dw,
+      y: dy + (my / off.height) * dh
+    }));
+    const N = Math.min(pts.length, Math.min(3200, Math.max(1400, Math.round(1600 * (dh / 310)))));
+    parts = [];
+    for (let i = 0; i < N; i++){
+      const mx = pts[i][0], my = pts[i][1];
+      const tx = dx + (mx / off.width) * dw;
+      const ty = dy + (my / off.height) * dh;
+      // 中心更亮：离鼎形中心越近，亮度加成越高
+      const dc = Math.min(1, Math.hypot(mx - off.width / 2, my - off.height / 2) / (off.width / 2));
+      const glow = 1.15 - 0.55 * dc;
+      parts.push({ tx, ty, glow,
+        x: tx + rand(-12, 12), y: ty + rand(-12, 12),
+        r: rand(0.7, 2.3),
+        c: COLORS[(Math.random() * COLORS.length) | 0],
+        ph: Math.random() * Math.PI * 2, sp: rand(0.006, 0.026),
+        fl: Math.random() * Math.PI * 2, fs: rand(0.01, 0.06),
+        fx: rand(-1.2, 1.2), fy: rand(-1.2, 1.2),
+        delay: Math.random() * 10, t: 0.35, born: performance.now()
+      });
+    }
+    // 镂空区（鼎形内部空隙）点缀少量星光
+    let tries = 0;
+    gaps = [];
+    while (gaps.length < 46 && tries++ < 4000){
+      const x = rand(dx, dx + dw), y = rand(dy, dy + dh);
+      const mx = Math.round((x - dx) / dw * off.width), my = Math.round((y - dy) / dh * off.height);
+      const a = data[(my * off.width + mx) * 4 + 3];
+      if (a < 40) gaps.push({ x, y, r: rand(0.5, 1.3), ph: Math.random() * Math.PI * 2, sp: rand(0.01, 0.04) });
+    }
+    // 相邻粒子连线（星云质感）
+    links = [];
+    for (let i = 0; i < parts.length - 1; i += 5){ links.push([i, i + 1]); if (i % 15 === 0 && i + 4 < parts.length) links.push([i, i + 4]); }
+    // 上升流光粒子：全屏向上漂浮的细光点（科技感）
+    streams = [];
+    const SN = Math.round(W * H / 15000);   // 按面积铺开，全屏分布
+    for (let i = 0; i < SN; i++){
+      streams.push({ x: rand(0, W), y: rand(0, H), r: rand(0.4, 1.3), sp: rand(0.3, 1.2),
+        ph: Math.random() * Math.PI * 2, tw: rand(0.02, 0.08), c: COLORS[(Math.random() * COLORS.length) | 0] });
+    }
+  }
+
+  /* ---------- 主循环 ---------- */
+  let tick = 0;
+  function loop(){
+    tick++;
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'source-over';
+
+    // 背景星
+    for (const s of stars){
+      const a = s.a * (0.55 + 0.45 * Math.sin(tick * s.sp + s.ph));
+      ctx.fillStyle = 'rgba(214,226,244,' + a.toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+    }
+
+    const now = performance.now();
+
+    ctx.globalCompositeOperation = 'lighter';
+
+    // 镂空区星光
+    for (const g of gaps){
+      const a = 0.10 + 0.22 * (0.5 + 0.5 * Math.sin(tick * g.sp + g.ph));
+      ctx.fillStyle = hexA('#c8dcf2', a);
+      ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // 鼎形粒子：向目标点缓动收拢 + 独立闪烁
+    const ease = 0.028;
+    for (const p of parts){
+      if (tick > p.delay) p.t = Math.min(1, p.t + ease * 2.2);
+      const e = 1 - Math.pow(1 - p.t, 3);
+      const fx = p.tx + Math.sin(tick * p.sp + p.ph) * p.fx * e;
+      const fy = p.ty + Math.cos(tick * p.sp * 0.8 + p.ph) * p.fy * e;
+      p.x += (fx - p.x) * 0.09;
+      p.y += (fy - p.y) * 0.09;
+      const tw = 0.55 + 0.45 * Math.sin(tick * p.fs + p.fl);
+      const a = Math.min(1, e * (0.5 + 0.5 * tw) * p.glow);
+      // 光晕（克制，避免成片发白）
+      ctx.fillStyle = hexA(p.c, a * 0.14);
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3, 0, Math.PI * 2); ctx.fill();
+      // 核心
+      ctx.fillStyle = hexA(p.c, a * 0.95);
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // 星云连线
+    ctx.lineWidth = 0.6;
+    for (const [i, j] of links){
+      const a = parts[i], b = parts[j];
+      if (!a || !b || a.t < 0.9 || b.t < 0.9) continue;
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < 26){
+        ctx.strokeStyle = 'rgba(150,190,235,' + (0.13 * (1 - d / 26)).toFixed(3) + ')';
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+    }
+
+    // 上升流光粒子：全屏向上漂浮的细光点（科技感，lighter 叠加微光）
+    for (const s of streams){
+      s.y -= s.sp; s.ph += s.tw;
+      if (s.y < -4) { s.y = H + 4; s.x = rand(0, W); }
+      const a = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(s.ph));
+      ctx.fillStyle = hexA(s.c, a * 0.22);
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = hexA(s.c, a);
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // 新签到光点：从屏幕边缘飞向鼎形落点（醒目）
+    for (let i = flying.length - 1; i >= 0; i--){
+      const f = flying[i];
+      const p = Math.min(1, (now - f.t0) / f.dur);
+      const k = 1 - Math.pow(1 - p, 3);
+      const x = f.sx + (f.tx - f.sx) * k, y = f.sy + (f.ty - f.sy) * k;
+      const a = p > 0.92 ? (1 - p) / 0.08 : 1;
+      ctx.fillStyle = hexA(f.color, a * 0.20);
+      ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = hexA(f.color, a);
+      ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI * 2); ctx.fill();
+      if (p >= 1){
+        flying.splice(i, 1);
+        onGuestArrived(f);
+      }
+    }
+
+    // 已落地嘉宾光点：短暂停留后淡出消失
+    const nowMs = performance.now();
+    for (let i = labels.length - 1; i >= 0; i--){
+      const l = labels[i];
+      const age = nowMs - l.born;
+      if (age >= l.ttl){ labels.splice(i, 1); continue; }
+      const fade = age > l.ttl - 300 ? (l.ttl - age) / 300 : 1;   // 最后 300ms 淡出
+      const pulse = 0.55 + 0.45 * Math.sin(tick * 0.05 + l.ph);
+      ctx.fillStyle = hexA(l.color, 0.16 * pulse * fade);
+      ctx.beginPath(); ctx.arc(l.x, l.y, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = hexA(l.color, 0.95 * fade);
+      ctx.beginPath(); ctx.arc(l.x, l.y, 2.8, 0, Math.PI * 2); ctx.fill();
+    }
+
+    ctx.globalCompositeOperation = 'source-over';
+    // 嘉宾光点：姓名首字 + 色点（FR-4），普通合成保证清晰可读
+    ctx.font = '10px "Microsoft YaHei","PingFang SC",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const l of labels){
+      const age = nowMs - l.born;
+      const fade = age > l.ttl - 300 ? (l.ttl - age) / 300 : 1;
+      const ring = 0.7 + 0.3 * Math.sin(tick * 0.05 + l.ph);
+      ctx.beginPath(); ctx.arc(l.x, l.y, 7.5, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(8,20,38,' + (0.78 * fade).toFixed(3) + ')'; ctx.fill();
+      ctx.strokeStyle = hexA(l.color, ring * fade); ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = hexA(l.color, 0.98 * fade);
+      ctx.fillText(l.name[0], l.x, l.y + 0.5);
+    }
+    ctx.textAlign = 'left';
+
+    requestAnimationFrame(loop);
+  }
+
+  /* ============ 数据驱动 ============ */
+  const AV_COLORS = ['linear-gradient(135deg,#eaf3fc,#9fb8d8)','linear-gradient(135deg,#a5b4fc,#6d74c4)',
+    'linear-gradient(135deg,#9ae6b4,#4f9e77)','linear-gradient(135deg,#f9c5d1,#c26584)',
+    'linear-gradient(135deg,#c8dcf2,#6a90c0)'];
+  const DOT_COLORS = ['#eaf3fc','#8fe9ff','#a9c8ff','#9fb8d8','#c8dcf2'];
+  function avatarColor(name){
+    let h = 0; for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+    return AV_COLORS[h % AV_COLORS.length];
+  }
+  function dotColor(name){
+    let h = 0; for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+    return DOT_COLORS[h % DOT_COLORS.length];
+  }
+  function fmtTime(iso){
+    try { const d = new Date(iso);
+      return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    } catch (e) { return ''; }
+  }
+
+  /* 计数：底部计数元素已移除，setCount 保留为空操作（兼容其他调用点） */
+  function setCount(n){ /* noop */ }
+
+  /* 最新签到榜（已注释，如需启用取消注释）
+  const list = document.getElementById('recentList');
+  function makeRow(d, fresh){
+    const row = document.createElement('div');
+    row.className = 'row' + (fresh ? ' fresh' : '');
+    const av = document.createElement('div');
+    av.className = 'av'; av.style.background = avatarColor(d.name); av.textContent = d.name[0];
+    const info = document.createElement('div'); info.className = 'meta';
+    const nm = document.createElement('div'); nm.className = 'n'; nm.textContent = d.name;
+    // 展示口径：姓名 + 签到序号 + 时间（不展示身份/头像，BR-0）
+    const ro = document.createElement('div'); ro.className = 'r'; ro.textContent = '第 ' + String(d.checkin_no).padStart(3, '0') + ' 位签到';
+    info.appendChild(nm); info.appendChild(ro);
+    const tm = document.createElement('div'); tm.className = 'tm';
+    if (fresh) { tm.innerHTML = '<span class="on">● 刚刚</span>'; }
+    else { tm.textContent = fmtTime(d.checkin_time); }
+    row.appendChild(av); row.appendChild(info); row.appendChild(tm);
+    return row;
+  }
+  function renderLatest(rows){
+    list.innerHTML = '';
+    rows.slice(0, 4).forEach((d, i) => list.appendChild(makeRow(d, i === 0)));
+  }
+  */
+
+  /* 纪念卡预览：展示最新签到嘉宾 */
+  function showMemorial(g){
+    if (!g) return;
+    document.getElementById('mName').textContent = g.name;
+    document.getElementById('mRole').textContent = '第 ' + String(g.checkin_no || g.checkinNo).padStart(3, '0') + ' 位签到 · 光点已汇入星云';
+    document.getElementById('mCode').textContent = 'NO. ' + (g.card_no || g.cardNo || '—');
+  }
+
+  /* 新光点上墙 */
+  function spawnGuest(g){
+    // 落点：遮罩（鼎形）内随机位置，光点短暂停留后消失
+    let tx, ty;
+    if (maskPoints.length){
+      const p = maskPoints[(Math.random() * maskPoints.length) | 0];
+      tx = p.x; ty = p.y;
+    } else {
+      tx = W * 0.5; ty = H * 0.5;   // mask 未就绪时回退到屏幕中心
+    }
+    const fromLeft = Math.random() < 0.5;
+    const sx = fromLeft ? -40 : W + 40;
+    const sy = rand(H * 0.12, H * 0.9);
+    flying.push({ sx, sy, tx, ty, t0: performance.now(), dur: rand(1400, 2200),
+      color: dotColor(g.name), name: g.name, checkinNo: g.checkinNo, cardNo: g.cardNo });
+  }
+  function onGuestArrived(f){
+    // 光点落地：短暂停留 1 秒后消失（不永久上墙）；计数/榜单/纪念卡照常更新
+    const live = { name: f.name, x: f.tx, y: f.ty, color: f.color, ph: Math.random() * Math.PI * 2, born: performance.now(), ttl: 1000 };
+    labels.push(live);
+    setCount(f.checkinNo);
+    showMemorial({ name: f.name, checkin_no: f.checkinNo, card_no: f.cardNo });
+    // 榜单插入首行并取消旧的「刚刚」（签到榜已注释，逻辑一并停用）
+    /* list.insertBefore(makeRow({ name: f.name, checkin_no: f.checkinNo }, true), list.firstChild);
+    while (list.children.length > 4) list.removeChild(list.lastChild);
+    [...list.children].slice(1).forEach(r => {
+      if (!r.classList.contains('fresh')) return;
+      r.classList.remove('fresh');
+      const t = r.querySelector('.tm');
+      if (t) t.textContent = fmtTime(new Date().toISOString());
+    }); */
+  }
+
+  /* 清空数据库后大屏归零（由运维接口 WS 推送，无需刷新） */
+  function resetScreen(){
+    labels = [];
+    flying = [];
+    // list.innerHTML = '';   // 签到榜已注释
+    document.getElementById('mName').textContent = '—';
+    document.getElementById('mRole').textContent = '等待嘉宾签到';
+    document.getElementById('mCode').textContent = 'NO. —';
+  }
+
+  /* ---------- 基线：首次加载 / 断线重连拉一次（§5.3，运行期不轮询） ---------- */
+  async function loadBaseline(){
+    try {
+      const [latest, cnt] = await Promise.all([
+        fetch('/api/checkin/latest?n=4').then(r => r.json()),
+        fetch('/api/checkin/count').then(r => r.json())
+      ]);
+      setCount(cnt.count || 0);
+      // renderLatest 已随签到榜注释；仅更新纪念卡
+      if (latest.data && latest.data.length){ showMemorial(latest.data[0]); }
+    } catch (e) { console.error('基线加载失败', e); }
+  }
+
+  /* ---------- WebSocket 实时推送 ---------- */
+  let connectedOnce = false;
+  function connectWS(){
+    const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const ws = new WebSocket(proto + '//' + location.host + '/ws/screen');
+    ws.onopen = () => {
+      if (connectedOnce) loadBaseline();   // 断线重连：补齐期间漏掉的光点
+      connectedOnce = true;
+    };
+    ws.onmessage = (ev) => {
+      let msg; try { msg = JSON.parse(ev.data); } catch (e) { return; }
+      if (msg.type === 'connected'){
+        setCount(msg.payload && msg.payload.count);
+      } else if (msg.type === 'new_guest'){
+        spawnGuest(msg.payload);
+      } else if (msg.type === 'card_fixed'){
+        // 人工补生成成功：大屏纪念卡为 DOM 版式（非图片），无需换图，保持当前展示即可
+        console.log('[screen] 纪念卡补生成成功', msg.payload && msg.payload.cardNo);
+      } else if (msg.type === 'reset'){
+        resetScreen();
+        console.log('[screen] 数据库已清空，大屏归零');
+      } else if (msg.type === 'cards_cleared'){
+        console.log('[screen] 电子纪念卡已清空', (msg.payload && msg.payload.at) || '');
+      }
+    };
+    ws.onclose = () => setTimeout(connectWS, 2000);
+    ws.onerror = () => ws.close();
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  loop();
+  loadBaseline();
+  connectWS();
+
+  /* 点击空白处跳转：排除带 data-nojump 的交互元素（纪念卡/签到榜/扫码/品牌条） */
+  const JUMP_URL = 'http://localhost:3000/display';
+  const stage = document.getElementById('stage');
+  stage.style.cursor = 'pointer';
+  stage.addEventListener('click', (e) => {
+    // 命中交互元素（或其子元素）则不跳转
+    if (e.target.closest('[data-nojump]')) return;
+    window.location.href = JUMP_URL;
+  });
+})();
+</script>
+</body>
+</html>

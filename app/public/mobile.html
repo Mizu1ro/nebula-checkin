@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="app-version" content="V1.0.0">
+<meta name="app-archive" content="归档/V1.0.0（2026-12-14）">
+<title>数据星云签到</title>
+<style>
+  :root{
+    --gold:#dbe7f5;--gold-deep:#9fb8d8;--gold-dim:#8fa6c8;
+    --ink:#060d1c;--paper:#d7e3f2;--mist:#9db2d0;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{width:100%;min-height:100%;}
+  body{
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 20%,rgba(43,92,168,.4),transparent 70%),
+      radial-gradient(ellipse 40% 40% at 85% 80%,rgba(32,110,156,.18),transparent 70%),
+      linear-gradient(160deg,#060d1c,#0d1f3d 55%,#08152e);
+    font-family:"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+    color:#fff;min-height:100vh;overflow-x:hidden;
+  }
+  .rays{position:fixed;inset:-60%;pointer-events:none;z-index:0;
+    background:repeating-conic-gradient(from 0deg at 50% 45%,
+      rgba(156,195,240,.022) 0deg,rgba(156,195,240,.022) 1.3deg,transparent 1.3deg,transparent 9deg);
+    animation:spin 180s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .stars{position:fixed;inset:0;pointer-events:none;z-index:0;}
+  .star{position:absolute;border-radius:50%;background:var(--gold);
+    animation:twinkle var(--dur) ease-in-out infinite alternate;opacity:var(--op);}
+  @keyframes twinkle{from{opacity:.1;transform:scale(.7);}to{opacity:var(--op);transform:scale(1.2);}}
+
+  .app{position:relative;z-index:2;max-width:480px;margin:0 auto;padding:0 22px 34px;
+    display:flex;flex-direction:column;min-height:100vh;}
+
+  /* 顶部品牌 */
+  .brandmini{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--gold-dim);letter-spacing:1px;
+    padding-top:24px;}
+  .brandmini img{width:20px;height:20px;display:inline-block;object-fit:contain;vertical-align:middle;flex:none;border-radius:4px;
+    filter:drop-shadow(0 0 5px rgba(156,195,240,.5));}
+
+  /* 画面容器 */
+  .view{display:none;animation:fadeUp .5s ease both;flex:1;flex-direction:column;}
+  .view.active{display:flex;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+
+  /* 画面1：填写 */
+  .hero{text-align:center;margin-top:26px;}
+  .hero .emblem{width:96px;height:96px;margin:0 auto 4px;display:block;object-fit:contain;
+    filter:drop-shadow(0 0 14px rgba(156,195,240,.4));}
+  .hero h1{font-size:23px;letter-spacing:4px;color:#f4f8fe;font-weight:600;
+    background:linear-gradient(180deg,#f4f8fe,#c3d4ea);-webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;}
+  .hero .sub{font-size:11px;color:var(--mist);letter-spacing:1px;margin-top:12px;line-height:1.9;}
+
+  .form{margin-top:32px;}
+  .field-label{font-size:11px;color:var(--gold-dim);letter-spacing:1px;margin-bottom:9px;}
+  .input{height:48px;border-radius:11px;display:flex;align-items:center;gap:10px;
+    padding:0 14px;background:rgba(255,255,255,.05);
+    border:1px solid rgba(156,195,240,.38);box-shadow:inset 0 0 18px rgba(156,195,240,.04);
+    transition:border-color .2s;}
+  .input:focus-within{border-color:var(--gold);}
+  .input .u{font-size:14px;color:var(--gold);}
+  .input input{flex:1;height:100%;background:none;border:none;outline:none;
+    color:#f4f8fe;font-size:15px;letter-spacing:1px;font-family:inherit;}
+  .input input::placeholder{color:rgba(215,227,242,.35);}
+  .tip{font-size:10px;color:var(--mist);margin-top:10px;line-height:1.7;}
+
+  .btn{height:47px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:8px;
+    font-size:14px;letter-spacing:2px;color:#0a1c36;font-weight:700;margin-top:22px;
+    background:linear-gradient(135deg,#eef4fc,#c3d4ea 55%,#9fb8d8);
+    box-shadow:0 8px 22px rgba(159,184,216,.28),inset 0 1px 0 rgba(255,255,255,.5);
+    border:none;width:100%;cursor:pointer;font-family:inherit;transition:transform .15s,opacity .2s;}
+  .btn:active{transform:scale(.98);}
+  .btn:disabled{opacity:.5;cursor:not-allowed;}
+  .btn svg{width:17px;height:17px;flex:none;}
+  .foot-mini{margin-top:auto;text-align:center;font-size:9px;color:rgba(157,178,208,.6);
+    letter-spacing:1px;line-height:1.8;padding-top:26px;}
+
+  /* 画面2：成功反馈 */
+  .success-hero{text-align:center;margin-top:22px;}
+  .check{width:62px;height:62px;border-radius:50%;margin:0 auto;
+    display:flex;align-items:center;justify-content:center;font-size:30px;color:#0a1c36;
+    background:linear-gradient(135deg,#eef4fc,#9fb8d8);
+    box-shadow:0 0 0 8px rgba(156,195,240,.1),0 0 30px rgba(156,195,240,.45);
+    animation:pop .5s cubic-bezier(.2,1.4,.4,1) both;}
+  @keyframes pop{from{transform:scale(0);}to{transform:scale(1);}}
+  .success-hero h2{font-size:19px;letter-spacing:2px;color:#f4f8fe;margin-top:18px;}
+  .success-hero .who{font-size:13px;color:var(--gold);margin-top:8px;letter-spacing:1px;}
+  .success-hero .who b{font-size:17px;font-weight:600;}
+
+  .nebula-box{margin-top:20px;height:150px;border-radius:14px;position:relative;overflow:hidden;
+    background:radial-gradient(ellipse at 50% 55%,rgba(43,92,168,.5),rgba(6,12,26,.6));
+    border:1px solid rgba(156,195,240,.2);}
+  .spark{position:absolute;border-radius:50%;background:var(--gold);
+    animation:sparkle var(--sd) ease-in-out infinite alternate;opacity:.7;}
+  @keyframes sparkle{from{opacity:.2;transform:scale(.6);}to{opacity:1;transform:scale(1.3);}}
+  .fly{position:absolute;font-size:11px;color:#f4f8fe;
+    padding:3px 9px;border-radius:11px;background:rgba(16,36,66,.7);
+    border:1px solid rgba(156,195,240,.35);white-space:nowrap;
+    animation:flyin var(--fd) ease-out both;animation-delay:var(--fl);}
+  @keyframes flyin{from{opacity:0;transform:translate(100px,-30px) scale(.7);}to{opacity:1;transform:none;}}
+  .status-line{display:flex;align-items:center;justify-content:center;gap:8px;
+    font-size:11px;color:var(--paper);margin-top:16px;letter-spacing:1px;text-align:center;}
+  .status-line .dot{width:7px;height:7px;border-radius:50%;background:#5ee08a;box-shadow:0 0 8px #5ee08a;flex:none;}
+
+  /* 画面3：纪念卡 */
+  .card-wrap{margin-top:4px;border-radius:16px;overflow:hidden;position:relative;
+    box-shadow:0 20px 50px rgba(0,0,0,.5);border:1px solid rgba(156,195,240,.35);
+    background:linear-gradient(155deg,#0c2b55,#04122b);}
+  .card-wrap img{display:block;width:100%;height:auto;
+    -webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto;}
+  .card-loading{padding:80px 20px;text-align:center;color:var(--gold-dim);font-size:13px;letter-spacing:2px;}
+  .card-actions{margin-top:18px;}
+  .err-box{padding:30px 20px;text-align:center;}
+  .err-box h3{font-size:16px;color:#ffb4b4;margin-bottom:10px;}
+  .err-box p{font-size:12px;color:var(--mist);line-height:1.7;}
+
+  /* 微信内保存引导浮层 */
+  .wx-tip-mask{position:fixed;inset:0;z-index:99;background:rgba(4,8,20,.86);backdrop-filter:blur(6px);
+    display:none;align-items:flex-end;justify-content:center;padding:0 0 34px;}
+  .wx-tip-mask.show{display:flex;}
+  .wx-tip{width:calc(100% - 44px);max-width:440px;border-radius:18px;padding:24px 22px 22px;
+    background:linear-gradient(160deg,#0e2647,#07162f);border:1px solid rgba(156,195,240,.4);
+    box-shadow:0 20px 60px rgba(0,0,0,.6);text-align:center;animation:fadeUp .35s ease both;}
+  .wx-tip .arrow{font-size:30px;color:var(--gold);line-height:1;margin-bottom:4px;}
+  .wx-tip h3{font-size:17px;color:#f4f8fe;letter-spacing:2px;margin-bottom:14px;}
+  .wx-tip ol{text-align:left;list-style:none;counter-reset:wx;}
+  .wx-tip li{font-size:13px;color:#d5e2f4;line-height:1.7;padding:9px 0 9px 40px;position:relative;}
+  .wx-tip li::before{counter-increment:wx;content:counter(wx);position:absolute;left:0;top:8px;
+    width:24px;height:24px;border-radius:50%;background:rgba(156,195,240,.16);
+    border:1px solid var(--gold-dim);color:var(--gold);font-size:12px;
+    display:flex;align-items:center;justify-content:center;}
+  .wx-tip li b{color:var(--gold);}
+  .wx-tip .close{margin-top:18px;height:42px;width:100%;border:1px solid rgba(156,195,240,.45);
+    border-radius:11px;background:rgba(156,195,240,.08);color:var(--gold);
+    font-size:14px;letter-spacing:2px;font-family:inherit;cursor:pointer;}
+</style>
+</head>
+<body>
+  <div class="rays"></div>
+  <div class="stars" id="stars"></div>
+
+  <div class="app">
+    <div class="brandmini"><img src="/brand-logo.png" alt="鼎">浙江文鼎智源科技有限公司成立仪式</div>
+
+    <!-- 画面1：填写姓名 -->
+    <section class="view active" id="viewForm">
+      <div class="hero">
+        <img class="emblem" src="/ding.png" alt="鼎">
+        <h1>数据星云签到</h1>
+        <div class="sub">留下你的名字<br>化作星云中的一道光，汇入大屏共筑鼎盛</div>
+      </div>
+
+      <div class="form">
+        <div class="field-label">您的姓名</div>
+        <div class="input">
+          <span class="u">✦</span>
+          <input type="text" id="nameInput" maxlength="32" placeholder="请输入您的姓名" autocomplete="off">
+        </div>
+        <div class="tip">姓名将显示在您的光点旁，并写入电子纪念卡</div>
+        <button class="btn" id="submitBtn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.2L20 10l-5.8 1.8L12 18l-2.2-6.2L4 10l5.8-1.8z"/></svg>
+          点亮我的光点
+        </button>
+      </div>
+
+      <div class="foot-mini">无需注册 · 信息仅用于本次签到纪念<br>浙江文鼎智源科技有限公司</div>
+    </section>
+
+    <!-- 画面2：签到成功 -->
+    <section class="view" id="viewSuccess">
+      <div class="success-hero">
+        <div class="check">✓</div>
+        <h2>签到成功</h2>
+        <div class="who"><b id="successName">—</b>，你的光点已汇入星云</div>
+      </div>
+      <div class="nebula-box" id="nebulaBox"></div>
+      <div class="status-line"><span class="dot"></span>大屏星云已接收你的光点 · 正在汇聚成鼎</div>
+      <button class="btn" id="toCardBtn">
+        查看我的纪念卡
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+      </button>
+      <div class="foot-mini">抬头查看现场大屏，找到属于你的那道光点</div>
+    </section>
+
+    <!-- 画面3：电子纪念卡 -->
+    <section class="view" id="viewCard">
+      <div class="card-wrap" id="cardWrap">
+        <div class="card-loading" id="cardLoading">纪念卡生成中…</div>
+      </div>
+      <div class="card-actions">
+        <button class="btn save-btn" id="saveBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          保存纪念卡
+        </button>
+      </div>
+      <div class="foot-mini">纪念卡已自动生成，点击保存至相册留存</div>
+    </section>
+  </div>
+
+  <!-- 微信内保存引导浮层 -->
+  <div class="wx-tip-mask" id="wxTipMask">
+    <div class="wx-tip">
+      <div class="arrow">⇩</div>
+      <h3>保存纪念卡到相册</h3>
+      <ol>
+        <li>用手指<b>长按下方纪念卡图片</b></li>
+        <li>在弹出的菜单中选择<b>「保存图片」</b></li>
+        <li>保存后到手机相册查看即可</li>
+      </ol>
+      <p style="font-size:11px;color:var(--mist);margin-top:12px;line-height:1.6;">微信内置浏览器不支持直接下载，长按图片即可保存原图。</p>
+      <button class="close" id="wxTipClose">我知道了</button>
+    </div>
+  </div>
+
+<script>
+(function(){
+  // 背景星点
+  (function(){
+    const box = document.getElementById('stars');
+    for (let i = 0; i < 70; i++){
+      const s = document.createElement('div'); s.className = 'star';
+      const z = Math.random() * 2 + 1;
+      s.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;width:${z}px;height:${z}px;--op:${(.3 + Math.random() * .6).toFixed(2)};--dur:${(2 + Math.random() * 4).toFixed(1)}s;animation-delay:${(Math.random() * 4).toFixed(1)}s`;
+      box.appendChild(s);
+    }
+  })();
+
+  // 星云盒：点缀光点
+  const nebulaBox = document.getElementById('nebulaBox');
+  (function(){
+    for (let i = 0; i < 40; i++){
+      const s = document.createElement('div'); s.className = 'spark';
+      const z = Math.random() * 2.4 + 1;
+      s.style.cssText = `left:${(6 + Math.random() * 88).toFixed(1)}%;top:${(8 + Math.random() * 84).toFixed(1)}%;width:${z.toFixed(1)}px;height:${z.toFixed(1)}px;--sd:${(1.5 + Math.random() * 2).toFixed(1)}s;animation-delay:${(Math.random() * 2).toFixed(1)}s;background:${i % 6 === 0 ? '#7dd3fc' : '#dbe7f5'}`;
+      nebulaBox.appendChild(s);
+    }
+  })();
+
+  // 星云盒：真实已签到嘉宾姓名（效果图：漂浮已签到嘉宾姓名）
+  async function fillNebulaBox(){
+    let rows = [];
+    try {
+      const r = await fetch('/api/checkin/latest?n=5').then(r => r.json());
+      rows = (r.data || []).slice(0, 4);
+    } catch (e) { rows = []; }
+    rows.forEach((d, i) => {
+      const f = document.createElement('div');
+      f.className = 'fly';
+      f.textContent = d.name;
+      f.style.cssText = `left:${(6 + (i % 2) * 48).toFixed(0)}%;top:${(16 + Math.floor(i / 2) * 40).toFixed(0)}%;--fd:${(1.4 + Math.random() * .8).toFixed(1)}s;--fl:${(i * .25).toFixed(2)}s`;
+      nebulaBox.appendChild(f);
+    });
+  }
+
+  const views = { form: 'viewForm', success: 'viewSuccess', card: 'viewCard' };
+  function show(name){
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(views[name]).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  const nameInput = document.getElementById('nameInput');
+  const submitBtn = document.getElementById('submitBtn');
+  let current = null;
+
+  nameInput.addEventListener('keydown', e => { if (e.key === 'Enter') submitBtn.click(); });
+
+  submitBtn.addEventListener('click', async () => {
+    const name = nameInput.value.trim();
+    if (!name){ nameInput.focus(); nameInput.style.borderColor = '#ff8a8a'; setTimeout(() => nameInput.style.borderColor = '', 1200); return; }
+    submitBtn.disabled = true; submitBtn.textContent = '正在点亮…';
+    try {
+      const resp = await fetch('/api/checkin', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name })
+      }).then(r => r.json());
+      if (!resp.ok) throw new Error(resp.error || '签到失败');
+      current = resp.data;
+      document.getElementById('successName').textContent = current.name;
+      show('success');
+      fillNebulaBox();
+    } catch (e) {
+      alert('签到失败：' + (e.message || '请重试'));
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.2L20 10l-5.8 1.8L12 18l-2.2-6.2L4 10l5.8-1.8z"/></svg>点亮我的光点';
+    }
+  });
+
+  document.getElementById('toCardBtn').addEventListener('click', () => {
+    show('card');
+    loadCard();
+  });
+
+  const isWeChat = /MicroMessenger/i.test(navigator.userAgent);
+
+  // 纪念卡加载：轮询等待后端自动重试自愈；耗尽(410)则明确提示，不再无限"生成中"
+  let cardPollTimer = null;
+  function loadCard(){
+    const wrap = document.getElementById('cardWrap');
+    const url = current.cardImageUrl;
+    let tries = 0;
+    const maxTries = 24;            // 24 次 × 2s ≈ 48s，覆盖后端 3 次重试窗口
+    if (cardPollTimer){ clearInterval(cardPollTimer); cardPollTimer = null; }
+    wrap.innerHTML = '<div class="card-loading" id="cardLoading">纪念卡生成中…</div>';
+
+    function attempt(){
+      tries++;
+      fetch(url, { cache: 'no-store' }).then(resp => {
+        if (resp.status === 200){             // 仅 200 是图片；202/410 走下方分支
+          const img = new Image();
+          img.onload = () => {
+            if (cardPollTimer){ clearInterval(cardPollTimer); cardPollTimer = null; }
+            wrap.innerHTML = ''; wrap.appendChild(img);
+          };
+          img.onerror = () => retryOrGiveUp();
+          if (isWeChat){
+            img.src = url + '?t=' + Date.now();   // 微信内用真实 URL（长按可保存原图）
+          } else {
+            resp.blob().then(blob => { img.src = URL.createObjectURL(blob); }).catch(() => retryOrGiveUp());
+          }
+          return;
+        }
+        if (resp.status === 410){             // 重试耗尽 → 明确失败提示
+          if (cardPollTimer){ clearInterval(cardPollTimer); cardPollTimer = null; }
+          wrap.innerHTML = '<div class="err-box"><h3>纪念卡暂时无法生成</h3><p>你的签到信息已保存，纪念卡将在后台补生成。<br>稍后可重新进入本页面查看，或联系现场工作人员。</p></div>';
+          return;
+        }
+        retryOrGiveUp();                      // 202 生成中 → 继续轮询
+      }).catch(retryOrGiveUp);
+
+      function retryOrGiveUp(){
+        if (tries >= maxTries && cardPollTimer){
+          clearInterval(cardPollTimer); cardPollTimer = null;
+          wrap.innerHTML = '<div class="err-box"><h3>纪念卡生成中，请稍候</h3><p>可退出后重新进入本页面查看。</p></div>';
+        } else {
+          const el = document.getElementById('cardLoading');
+          if (el) el.textContent = '纪念卡生成中…（' + tries + '）';
+        }
+      }
+    }
+    attempt();
+    cardPollTimer = setInterval(attempt, 2000);
+  }
+
+  const wxMask = document.getElementById('wxTipMask');
+  const wxClose = document.getElementById('wxTipClose');
+  wxClose.addEventListener('click', () => wxMask.classList.remove('show'));
+  wxMask.addEventListener('click', e => { if (e.target === wxMask) wxMask.classList.remove('show'); });
+
+  document.getElementById('saveBtn').addEventListener('click', async () => {
+    const url = current.cardImageUrl;
+    const btn = document.getElementById('saveBtn');
+    // 微信内置浏览器：拦截 a.download，改为引导长按图片保存
+    if (isWeChat){ wxMask.classList.add('show'); return; }
+    btn.disabled = true;
+    try {
+      const a = document.createElement('a'); a.href = url; a.download = current.cardNo + '.png';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    } catch (e) {
+      window.open(url, '_blank');
+    } finally { btn.disabled = false; }
+  });
+})();
+</script>
+</body>
+</html>
