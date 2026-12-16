@@ -8,15 +8,29 @@
 <title>同心启新 · 共赴未来</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
-  html,body { width:100%; height:100%; overflow:hidden; background:#06101f; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#030810; }
   body {
     font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
     color:#fff;
-    background:
-      radial-gradient(ellipse 70% 75% at 50% 46%, rgba(42,90,168,0.55) 0%, rgba(20,52,106,0.45) 42%, rgba(6,16,31,0) 78%),
-      linear-gradient(160deg, #0a1c36 0%, #0f2b52 38%, #0b2140 70%, #06101f 100%);
+    background:#030810;
   }
-  #stage { position:fixed; inset:0; }
+  /* 16:9 舞台：居中，铺满方向撑满、另一方向自适应，四周露深色背景 */
+  #stage {
+    position:fixed; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:min(100vw, calc(100vh * 16 / 9));
+    height:min(100vh, calc(100vw * 9 / 16));
+    overflow:hidden;
+    background:
+      radial-gradient(ellipse 70% 75% at 50% 46%, rgba(57, 114, 206, 0.55) 0%, rgba(20,52,106,0.45) 42%, rgba(6,16,31,0) 78%),
+      linear-gradient(160deg, #092b47 0%, #174266 38%, #18476e 70%, #06121f 100%);
+  }
+  /* 四角暗角：视线聚焦中心 */
+  #stage::after {
+    content:""; position:absolute; inset:0; z-index:4; pointer-events:none;
+    background:radial-gradient(ellipse 70% 74% at 50% 50%,
+      rgba(0,0,0,0) 45%, rgba(3,10,20,.45) 76%, rgba(1,4,10,.7) 100%);
+  }
+  /* 舞台内部使用百分比定位的绝对元素，随 16:9 舞台缩放 */
 
   /* 放射光束（双层） */
   .rays {
@@ -28,13 +42,13 @@
       rgba(160,196,240,0) 2.4deg 7.2deg);
     -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0%, #000 18%, rgba(0,0,0,0.35) 46%, transparent 68%);
     mask-image: radial-gradient(circle at 50% 50%, #000 0%, #000 18%, rgba(0,0,0,0.35) 46%, transparent 68%);
-    animation: raySpin 180s linear infinite;
+    animation: raySpin 360s linear infinite;
   }
   .rays.r2 {
     background: repeating-conic-gradient(from 3.6deg at 50% 50%,
       rgba(120,168,240,0.06) 0deg 0.7deg,
       rgba(120,168,240,0) 0.7deg 10deg);
-    animation-duration: 240s; animation-direction:reverse;
+    animation-duration: 480s; animation-direction:reverse;
   }
   @keyframes raySpin { to { transform:translate(-50%,-50%) rotate(360deg); } }
 
@@ -50,15 +64,21 @@
   .hd { position:absolute; top:6.5%; left:50%; transform:translateX(-50%); text-align:center; z-index:5; width:90%; }
   .hd .en { color:#b8cae4; font-size:clamp(9px,.85vw,13px); letter-spacing:.55em; padding-left:.55em; opacity:.8; margin-bottom:1.1vh; }
   .hd h1 {
-    color:#dce6f4; font-weight:700; letter-spacing:.14em;
+    font-weight:800; letter-spacing:.14em;
     font-size:clamp(26px,4.0vw,60px);
-    text-shadow:0 0 18px rgba(190,210,240,.35), 0 2px 3px rgba(0,0,0,.3);
+    background:linear-gradient(100deg, #a6e6ff 0%, #ffffff 42%, #c9a0ff 100%);
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent; color:transparent;
+    animation:titleGlow 2.5s ease-in-out infinite;
   }
-  .hd h1 .dot { color:#f2f6fc; padding:0 .12em; }
+  @keyframes titleGlow {
+    0%,100% { filter:drop-shadow(0 0 clamp(6px,1.2vw,18px) rgba(120,140,255,.35)) drop-shadow(0 2px 3px rgba(0,0,0,.3)); }
+    50%     { filter:drop-shadow(0 0 clamp(14px,2.4vw,34px) rgba(150,170,255,.7)) drop-shadow(0 0 clamp(8px,1.4vw,20px) rgba(120,150,255,.5)) drop-shadow(0 2px 3px rgba(0,0,0,.3)); }
+  }
+  .hd h1 .dot { padding:0 .12em; }
   .hd .sub { margin-top:1.2vh; color:#b8cae4; font-size:clamp(10px,1.05vw,15px); letter-spacing:.16em; opacity:.85; }
 
   /* 电子纪念卡（真实数据驱动，展示最新签到嘉宾） */
-  /* ---- 第一版：深蓝背景（当前启用） ---- */
   .card {
     position:absolute; left:3.2%; top:32%; width:clamp(150px,15vw,220px);
     padding:18px 16px 20px; border-radius:14px; z-index:6;
@@ -67,21 +87,10 @@
     box-shadow:0 18px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12);
     transform:rotate(-7deg); backdrop-filter:blur(6px);
   }
-  /* ---- 第二版：浅蓝玻璃质感（已注释，如需启用取消注释并注释掉上方第一版） ----
-  .card {
-    position:absolute; left:3.2%; top:32%; width:clamp(150px,15vw,220px);
-    padding:18px 16px 20px; border-radius:14px; z-index:6;
-    background:linear-gradient(155deg, rgba(200,222,248,.22), rgba(150,190,235,.14));
-    border:1px solid rgba(220,235,250,.5);
-    box-shadow:0 18px 40px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(255,255,255,.08);
-    transform:rotate(-7deg); backdrop-filter:blur(14px) saturate(140%);
-    -webkit-backdrop-filter:blur(14px) saturate(140%);
-  }
   .card::before {
     content:""; position:absolute; inset:0; border-radius:14px; pointer-events:none;
     background:linear-gradient(135deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,.04) 40%, rgba(255,255,255,0) 60%);
   }
-  ---- */
   .card .tag { text-align:center; color:#d7e4f4; font-size:clamp(9px,.92vw,13px); letter-spacing:.22em; opacity:.9; }
   .card .mark { text-align:center; margin:12px 0 8px; line-height:1; }
   .card .mark img { width:clamp(46px,5.4vw,74px); height:clamp(46px,5.4vw,74px); object-fit:contain;
@@ -170,6 +179,7 @@
   /* ============ 画布：背景星 + 鼎形星光粒子 + 嘉宾光点 ============ */
   const cv = document.getElementById('fx');
   const ctx = cv.getContext('2d');
+  const stage = document.getElementById('stage');
   let W = 0, H = 0, DPR = 1;
 
   // 效果图配色：银 / 青 / 蓝混合，用 lighter 叠加出星云感
@@ -199,7 +209,7 @@
 
   function resize(){
     DPR = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth; H = window.innerHeight;
+    W = stage.clientWidth; H = stage.clientHeight;
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
     cv.style.width = W + 'px'; cv.style.height = H + 'px';
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -253,7 +263,7 @@
       const ty = dy + (my / off.height) * dh;
       // 中心更亮：离鼎形中心越近，亮度加成越高
       const dc = Math.min(1, Math.hypot(mx - off.width / 2, my - off.height / 2) / (off.width / 2));
-      const glow = 1.15 - 0.55 * dc;
+      const glow = 1.5 - 0.75 * dc;
       parts.push({ tx, ty, glow,
         x: tx + rand(-12, 12), y: ty + rand(-12, 12),
         r: rand(0.7, 2.3),
@@ -310,22 +320,27 @@
       ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2); ctx.fill();
     }
 
-    // 鼎形粒子：向目标点缓动收拢 + 独立闪烁
+    // 鼎形粒子：向目标点缓动收拢 + 独立闪烁 + 整体行波流动
     const ease = 0.028;
+    const wavePhase = tick * 0.008;   // 缓慢传播的整体波浪
     for (const p of parts){
       if (tick > p.delay) p.t = Math.min(1, p.t + ease * 2.2);
       const e = 1 - Math.pow(1 - p.t, 3);
-      const fx = p.tx + Math.sin(tick * p.sp + p.ph) * p.fx * e;
-      const fy = p.ty + Math.cos(tick * p.sp * 0.8 + p.ph) * p.fy * e;
+      // 行波偏移：按粒子坐标生成连续波纹，形成整体流动感
+      const wave = Math.sin(p.tx * 0.006 + p.ty * 0.005 + wavePhase) * 2.0 * e;
+      const wx = Math.cos(p.ty * 0.004 + wavePhase) * wave * 0.7;
+      const wy = Math.sin(p.tx * 0.005 + wavePhase) * wave * 0.5;
+      const fx = p.tx + (Math.sin(tick * p.sp + p.ph) * p.fx + wx) * e;
+      const fy = p.ty + (Math.cos(tick * p.sp * 0.8 + p.ph) * p.fy + wy) * e;
       p.x += (fx - p.x) * 0.09;
       p.y += (fy - p.y) * 0.09;
       const tw = 0.55 + 0.45 * Math.sin(tick * p.fs + p.fl);
-      const a = Math.min(1, e * (0.5 + 0.5 * tw) * p.glow);
-      // 光晕（克制，避免成片发白）
-      ctx.fillStyle = hexA(p.c, a * 0.14);
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3, 0, Math.PI * 2); ctx.fill();
+      const a = Math.min(1, e * (0.6 + 0.4 * tw) * p.glow);
+      // 光晕（提亮，中心更醒目）
+      ctx.fillStyle = hexA(p.c, a * 0.22);
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3.2, 0, Math.PI * 2); ctx.fill();
       // 核心
-      ctx.fillStyle = hexA(p.c, a * 0.95);
+      ctx.fillStyle = hexA(p.c, Math.min(1, a * 1.15));
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
     }
 
@@ -345,10 +360,10 @@
     for (const s of streams){
       s.y -= s.sp; s.ph += s.tw;
       if (s.y < -4) { s.y = H + 4; s.x = rand(0, W); }
-      const a = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(s.ph));
-      ctx.fillStyle = hexA(s.c, a * 0.22);
+      const a = 0.45 + 0.35 * (0.5 + 0.5 * Math.sin(s.ph));
+      ctx.fillStyle = hexA(s.c, a * 0.32);
       ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 3, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = hexA(s.c, a);
+      ctx.fillStyle = hexA(s.c, Math.min(1, a * 1.15));
       ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
     }
 
@@ -457,6 +472,19 @@
     document.getElementById('mCode').textContent = 'NO. ' + (g.card_no || g.cardNo || '—');
   }
 
+  /* 最终态：30 秒无新签到后定格为固定文案 */
+  const FINAL_IDLE_MS = 30000;
+  let idleTimer = null;
+  function armFinalTimer(){
+    if (idleTimer) clearTimeout(idleTimer);
+    idleTimer = setTimeout(showFinalState, FINAL_IDLE_MS);
+  }
+  function showFinalState(){
+    document.getElementById('mName').textContent = '文鼎';
+    document.getElementById('mRole').textContent = '感谢您的到来';
+    document.getElementById('mCode').textContent = 'NO. —';
+  }
+
   /* 新光点上墙 */
   function spawnGuest(g){
     // 落点：遮罩（鼎形）内随机位置，光点短暂停留后消失
@@ -479,6 +507,7 @@
     labels.push(live);
     setCount(f.checkinNo);
     showMemorial({ name: f.name, checkin_no: f.checkinNo, card_no: f.cardNo });
+    armFinalTimer();
     // 榜单插入首行并取消旧的「刚刚」（签到榜已注释，逻辑一并停用）
     /* list.insertBefore(makeRow({ name: f.name, checkin_no: f.checkinNo }, true), list.firstChild);
     while (list.children.length > 4) list.removeChild(list.lastChild);
@@ -498,6 +527,7 @@
     document.getElementById('mName').textContent = '—';
     document.getElementById('mRole').textContent = '等待嘉宾签到';
     document.getElementById('mCode').textContent = 'NO. —';
+    armFinalTimer();
   }
 
   /* ---------- 基线：首次加载 / 断线重连拉一次（§5.3，运行期不轮询） ---------- */
@@ -510,6 +540,7 @@
       setCount(cnt.count || 0);
       // renderLatest 已随签到榜注释；仅更新纪念卡
       if (latest.data && latest.data.length){ showMemorial(latest.data[0]); }
+      armFinalTimer();
     } catch (e) { console.error('基线加载失败', e); }
   }
 
@@ -550,7 +581,6 @@
 
   /* 点击空白处跳转：排除带 data-nojump 的交互元素（纪念卡/签到榜/扫码/品牌条） */
   const JUMP_URL = 'http://localhost:3000/display';
-  const stage = document.getElementById('stage');
   stage.style.cursor = 'pointer';
   stage.addEventListener('click', (e) => {
     // 命中交互元素（或其子元素）则不跳转

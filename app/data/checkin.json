@@ -1,5 +1,62 @@
 {
-  "exportedAt": "2026-12-15T10:11:50.062Z",
-  "total": 0,
-  "guests": []
+  "exportedAt": "2026-12-16T09:04:38.837Z",
+  "total": 7,
+  "guests": [
+    {
+      "name": "石雨晨",
+      "checkin_no": 1,
+      "checkin_time": "2026-12-16T08:33:35.484Z",
+      "card_no": "WD-2026-0001",
+      "card_image_status": 1,
+      "card_image_path": "/cards/WD-2026-0001.png"
+    },
+    {
+      "name": "陈璐璐",
+      "checkin_no": 2,
+      "checkin_time": "2026-12-16T08:33:56.421Z",
+      "card_no": "WD-2026-0002",
+      "card_image_status": 1,
+      "card_image_path": "/cards/WD-2026-0002.png"
+    },
+    {
+      "name": "黄小兰",
+      "checkin_no": 3,
+      "checkin_time": "2026-12-16T08:34:06.110Z",
+      "card_no": "WD-2026-0003",
+      "card_image_status": 1,
+      "card_image_path": "/cards/WD-2026-0003.png"
+    },
+    {
+      "name": "薛志翔",
+      "checkin_no": 4,
+      "checkin_time": "2026-12-16T08:34:14.141Z",
+      "card_no": "WD-2026-0004",
+      "card_image_status": 1,
+      "card_image_path": "/cards/WD-2026-0004.png"
+    },
+    {
+      "name": "白露",
+      "checkin_no": 5,
+      "checkin_time": "2026-12-16T08:34:21.863Z",
+      "card_no": "WD-2026-0005",
+      "card_image_status": 1,
+      "card_image_path": "/cards/WD-2026-0005.png"
+    },
+    {
+      "name": "王一飞",
+      "checkin_no": 6,
+      "checkin_time": "2026-12-16T08:34:31.788Z",
+      "card_no": "WD-2026-0006",
+      "card_image_status": 1,
+      "card_image_path": "/cards/WD-2026-0006.png"
+    },
+    {
+      "name": "签到测试",
+      "checkin_no": 7,
+      "checkin_time": "2026-12-16T09:04:38.129Z",
+      "card_no": "WD-2026-0007",
+      "card_image_status": 1,
+      "card_image_path": "/cards/WD-2026-0007.png"
+    }
+  ]
 }
